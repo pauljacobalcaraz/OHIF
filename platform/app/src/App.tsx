@@ -1,6 +1,8 @@
 // External
 
 import React, { useEffect, useState } from 'react';
+import { ViewerAuthProvider, useViewerAuth } from './context/AuthContext';
+import { LoginPage } from './components/LoginPage';
 import PropTypes from 'prop-types';
 import i18n from '@ohif/i18n';
 import { I18nextProvider } from 'react-i18next';
@@ -168,11 +170,43 @@ function App({
   }
 
   return (
+    <ViewerAuthProvider>
+      <AppShell
+        routerBasename={routerBasename}
+        routerFutureFlags={routerFutureFlags}
+        authRoutes={authRoutes}
+        appRoutes={appRoutes}
+        CombinedProviders={CombinedProviders}
+      />
+    </ViewerAuthProvider>
+  );
+}
+
+// ── Auth gate ─────────────────────────────────────────────────────────────────
+// Renders the login page until the user is authenticated, then shows the app.
+
+function AppShell({ routerBasename, routerFutureFlags, authRoutes, appRoutes, CombinedProviders }) {
+  const { user, loading } = useViewerAuth();
+
+  if (loading) {
+    // Brief loading state while re-hydrating the stored token
+    return (
+      <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', background: '#020817' }}>
+        <svg style={{ width: 32, height: 32, animation: 'spin 1s linear infinite' }} viewBox="0 0 24 24" fill="none">
+          <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+          <circle cx="12" cy="12" r="10" stroke="#3b82f6" strokeWidth="3" strokeDasharray="60" strokeDashoffset="15" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage />;
+  }
+
+  return (
     <CombinedProviders>
-      <BrowserRouter
-        basename={routerBasename}
-        future={routerFutureFlags}
-      >
+      <BrowserRouter basename={routerBasename} future={routerFutureFlags}>
         {authRoutes}
         {appRoutes}
       </BrowserRouter>

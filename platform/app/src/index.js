@@ -19,6 +19,8 @@ import { modes as defaultModes, extensions as defaultExtensions } from './plugin
 import loadDynamicConfig from './loadDynamicConfig';
 export { history } from './utils/history';
 export { preserveQueryParameters, preserveQueryStrings } from './utils/preserveQueryParameters';
+export { ViewerAuthProvider, useViewerAuth } from './context/AuthContext';
+export * from './api/viewerApi';
 
 loadDynamicConfig(window.config).then(config_json => {
   // Reset Dynamic config if defined

@@ -207,6 +207,53 @@
 
 */
 
+/* =============================================
+   DENTAL LIGHT THEME
+   Toggle by setting data-theme="dental-light"
+   on <html>. All values are HSL components
+   matching the existing --variable format.
+   ============================================= */
+
+@layer base {
+  [data-theme='dental-light'] {
+    /* Sky-blue primary palette */
+    --highlight:        199 89% 58%;
+    --neutral:          213 22% 59%;
+    --neutral-light:    199 69% 84%;
+    --neutral-dark:     213 60% 20%;
+
+    /* Surfaces */
+    --background:       198 100% 97%;   /* near-white with blue tint */
+    --foreground:       213 60% 12%;    /* deep navy */
+    --card:             0   0%  100%;
+    --card-foreground:  213 60% 12%;
+    --popover:          0   0%  100%;
+    --popover-foreground: 213 60% 12%;
+
+    /* Brand */
+    --primary:          199 89% 42%;    /* #0ea5e9 equivalent */
+    --primary-foreground: 0 0% 100%;
+    --secondary:        199 69% 84%;
+    --secondary-foreground: 213 60% 12%;
+    --accent:           199 60% 90%;
+    --accent-foreground: 213 60% 12%;
+
+    /* Muted */
+    --muted:            199 50% 92%;
+    --muted-foreground: 213 30% 42%;
+
+    /* Utility */
+    --destructive:      0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border:           199 50% 80%;
+    --input:            199 50% 80%;
+    --ring:             199 89% 42%;
+
+    /* Typography: swap to JetBrains Mono for data labels */
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+}
+
 /* Updated Playground page styles */
 
 @layer base {

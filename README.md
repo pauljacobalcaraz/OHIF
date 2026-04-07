@@ -51,6 +51,84 @@ provided by the <a href="https://ohif.org/">Open Health Imaging Foundation (OHIF
 | <img src="https://github.com/OHIF/Viewers/blob/master/platform/docs/docs/assets/img/microscopy.webp?raw=true" alt="microscopy" width="350"/> | Slide Microscopy  | [Demo](https://viewer.ohif.org/microscopy?StudyInstanceUIDs=2.25.141277760791347900862109212450152067508) |
 | <img src="https://github.com/OHIF/Viewers/blob/master/platform/docs/docs/assets/img/demo-ecg.webp?raw=true" alt="ECG" width="350"/> | ECG Waveform  | [Demo](https://viewer-dev.ohif.org/viewer?StudyInstanceUIDs=2.25.209974489360710696739324151261716440238) |
 
+## Dental Mode
+
+`@ohif/mode-dental` is a purpose-built OHIF mode for dental radiograph review. It extends the standard Basic Viewer with dental-specific workflows, a cloud-synced measurement system, and full session persistence.
+
+### Features
+
+#### Hanging Protocol
+Opens with a 2×2 grid optimised for dental radiology:
+- **Top-left** — current PA series
+- **Top-right** — prior PA series (if available)
+- **Bottom row** — two bitewing placeholders
+
+#### Practice Header
+A custom header bar replaces the default OHIF header and adds:
+- Practice name and patient context
+- Tooth selector with **FDI** / **Universal** numbering toggle
+- Per-tooth annotation filtering
+- Theme toggle (dark / dental-light)
+- User account widget (sign-in / sign-out)
+
+#### Dental Theme
+A high-contrast light theme (`data-theme="dental-light"`) optimised for intraoral radiographs. Toggle via the header button or the secondary toolbar. Theme choice is persisted across sessions.
+
+#### Dental Measurements Palette
+A toolbar popover provides one-click preset measurements:
+
+| Preset | Tool | Unit |
+|---|---|---|
+| PA length | Length | mm |
+| Canal angle | Angle | ° |
+| Crown width | Length | mm |
+| Root length | Length | mm |
+
+Selecting a preset activates the appropriate Cornerstone tool and auto-labels the annotation on completion — no manual label entry required.
+
+#### Dental Measurements Panel
+The right-side panel lists all annotations for the open study with:
+- **Filter**: all measurements or dental presets only
+- **Sort**: insertion order, label A–Z, or numeric value
+- **Cloud sync**: measurements are pushed to the backend 800 ms after each change (debounced)
+- **JSON export**: downloads from the backend when signed in, or exports locally otherwise
+
+#### Session Persistence
+`DentalStateSync` (an invisible component mounted alongside the panel) auto-saves the full viewer state every 1.2 s after any change:
+
+- Per-viewport: zoom, pan, window centre/width, rotation, horizontal/vertical flip
+- Grid layout (rows × cols, active viewport)
+- Active tool
+- Theme
+
+State is restored automatically when the same study is reopened (600 ms after display-sets load, to allow Cornerstone to finish rendering).
+
+### Backend
+
+A companion Express + MongoDB service (`viewer-backend`) handles authentication and persistence:
+
+| Route | Description |
+|---|---|
+| `POST /api/auth/register` | Create account |
+| `POST /api/auth/login` | Issue access + refresh tokens |
+| `POST /api/auth/refresh` | Rotate refresh token |
+| `POST /api/auth/logout` | Revoke refresh token |
+| `GET  /api/auth/me` | Current user |
+| `GET/PUT/DELETE /api/state/:studyUID` | Viewer state blob |
+| `GET/POST/DELETE /api/measurements/:studyUID` | Individual measurements |
+| `POST /api/measurements/:studyUID/bulk` | Atomic bulk replace |
+| `GET  /api/measurements/:studyUID/export` | Download JSON file |
+
+Interactive API documentation is available at `http://localhost:3001/api/docs` (Swagger UI).
+
+**Auth**: short-lived JWT access tokens (8 h) + server-side refresh tokens (7 d) stored as SHA-256 hashes in MongoDB with automatic TTL expiry.
+
+### Authentication Gate
+
+`ViewerAuthProvider` wraps the entire OHIF application in `App.tsx`. Every route — worklist, viewer, all modes — requires a valid session. Unauthenticated users see a full-page login/register screen before any DICOM content is accessible.
+
+---
+
 ## About
 
 The OHIF Viewer can retrieve

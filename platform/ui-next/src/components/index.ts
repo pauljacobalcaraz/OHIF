@@ -1,5 +1,5 @@
 import { Button, buttonVariants } from './Button';
-import { ThemeWrapper } from './ThemeWrapper';
+import { ThemeWrapper, useTheme } from './ThemeWrapper';
 import {
   Command,
   CommandDialog,
@@ -137,6 +137,7 @@ export {
   Button,
   buttonVariants,
   ThemeWrapper,
+  useTheme,
   DoubleSlider,
   Command,
   CommandDialog,
@@ -271,3 +272,5 @@ export {
   CinePlayer,
   LayoutSelector
 };
+
+export type { OHIFTheme } from './ThemeWrapper';

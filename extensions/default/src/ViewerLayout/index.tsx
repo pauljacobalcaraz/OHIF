@@ -73,6 +73,13 @@ function ViewerLayout({
     'ui.loadingIndicatorProgress'
   );
 
+  // Modes can replace the entire header by setting 'ohif.viewerHeader' via
+  // customizationService.  Falls back to the default ViewerHeader.
+  const CustomViewerHeader = customizationService.getCustomization('ohif.viewerHeader') as
+    | React.ComponentType<{ appConfig: AppTypes.Config }>
+    | undefined;
+  const ActiveHeader = CustomViewerHeader ?? ViewerHeader;
+
   /**
    * Set body classes (tailwindcss) that don't allow vertical
    * or horizontal overflow (no scrolling). Also guarantee window
@@ -151,7 +158,7 @@ function ViewerLayout({
 
   return (
     <div>
-      <ViewerHeader
+      <ActiveHeader
         hotkeysManager={hotkeysManager}
         extensionManager={extensionManager}
         servicesManager={servicesManager}
